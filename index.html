@@ -308,6 +308,45 @@ dialog#lightbox::backdrop{background:#000a}
 }
 @media (prefers-reduced-motion:reduce){#panel,.toast{transition:none}.flash{animation:none}}
 
+/* family-line switch */
+#linbar{display:flex;gap:6px;align-items:center;padding:6px 12px;background:var(--paper2);border-bottom:1px solid var(--line);flex:none;overflow-x:auto;scrollbar-width:none}
+#linbar::-webkit-scrollbar{display:none}
+#linbar .lbl{font-size:.74rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-right:4px;white-space:nowrap}
+#linbar button{border:1.5px solid var(--line);background:var(--card);padding:6px 13px;font-weight:600;cursor:pointer;white-space:nowrap;font-size:.92rem;min-height:36px}
+#linbar button:hover{border-color:var(--accent)}
+#linbar button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+/* lattice & ancestors */
+.node.dim,.link.dim,circle.dim{opacity:.13}
+.node.anc rect.box{fill:#f8f3ea;stroke-dasharray:4 3}
+.node .rl{font-size:11px;fill:var(--accent);font-weight:600}
+.node .stb{font-size:11px;fill:#9a6b00;font-weight:700}
+.gcap{font-family:"IBM Plex Sans",sans-serif;font-size:13px;font-weight:700;fill:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+/* stories */
+.scopes{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;margin:16px 0 12px}
+.scope{display:block;text-align:left;padding:14px 16px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;box-shadow:var(--shadow);font-size:1rem;line-height:1.35;color:var(--ink)}
+.scope:hover{border-color:var(--accent)}
+.scope small{display:block;color:var(--muted);font-weight:700;font-size:.74rem;text-transform:uppercase;letter-spacing:.08em;margin-bottom:4px}
+.scope b{font-family:"IBM Plex Serif",serif;font-size:1.06rem;font-weight:600}
+.scope[aria-pressed=true]{border-color:var(--accent);background:#eaf3f1;box-shadow:inset 0 0 0 1.5px var(--accent)}
+.stbar{position:sticky;top:0;z-index:3;background:var(--paper);padding:10px 0;display:flex;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.stbar select,.stbar input{padding:9px 10px;border:1.5px solid var(--line);background:#fff;min-width:0;flex:1 1 200px;border-radius:0}
+.sgen{margin:30px 0 0;font-size:.74rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:4px}
+.sperson{margin:22px 0 0;scroll-margin-top:76px}
+.sphead{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.sphead h3{margin:0;font-size:1.3rem;line-height:1.2}
+.lnk{border:0;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:left}
+.lnk:hover{text-decoration:underline}
+.story{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--bc,var(--accent));padding:14px 18px 12px;margin-top:10px;box-shadow:var(--shadow)}
+.story h4{margin:0 0 8px;font-family:"IBM Plex Serif",serif;font-size:1.14rem;font-weight:600}
+.story .stext p{margin:0 0 .75em;max-width:68ch;font-size:1.03rem;line-height:1.62}
+.story .smeta{font-size:.8rem;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap;align-items:center;border-top:1px dashed var(--line);padding-top:8px}
+.story .smeta .btn{font-size:.8rem}
+.shw{display:none}
+@media (max-width:700px){.sphead .btn{width:100%}.story{padding:12px 14px}.scopes{grid-template-columns:1fr}
+  #linbar{padding:5px 8px;gap:5px}#linbar .lbl{display:none}#linbar button{padding:5px 10px;font-size:.88rem;min-height:34px}.lgw{display:none}.shw{display:inline}
+  .stbar{flex-wrap:nowrap;gap:6px;padding:8px 0}.stbar select,.stbar input{flex:1 1 0;padding:8px}.stbar .btn{padding:8px 10px;white-space:nowrap}
+  .sperson{scroll-margin-top:62px}}
+
 /* how are we related */
 .relpick{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:end}
 .relbox{min-width:0}
@@ -356,6 +395,7 @@ dialog#lightbox::backdrop{background:#000a}
   <div class="tabscroll">
   <button role="tab" data-view="tree">Tree</button>
   <button role="tab" data-view="related">How are we related?</button>
+  <button role="tab" data-view="stories">Stories</button>
   <button role="tab" data-view="fan">Fan</button>
   <button role="tab" data-view="family">Family</button>
   <button role="tab" data-view="list">List</button>
@@ -364,6 +404,7 @@ dialog#lightbox::backdrop{background:#000a}
   </div>
   <button class="navadd" id="addRelBtn" type="button">+ Add a relative</button>
 </nav>
+<div id="linbar" role="group" aria-label="Which family" hidden></div>
 <main>
   <section class="view canvas" id="v-tree" role="tabpanel">
     <svg class="stage" id="treeSvg" aria-label="Family tree chart"><g id="treeG"></g></svg>
@@ -371,6 +412,8 @@ dialog#lightbox::backdrop{background:#000a}
       <button class="pill" id="showAll">Show all</button>
       <button class="pill" id="collapseAll">Collapse all</button>
       <button class="pill" id="treeMe" hidden>Find me</button>
+      <button class="pill" id="layBtn" hidden>Lattice view</button>
+      <button class="pill" id="clearHl" hidden>Clear highlight</button>
     </div>
     <div class="tools"><button data-z="in" aria-label="Zoom in">+</button><button data-z="out" aria-label="Zoom out">−</button><button data-z="fit" aria-label="Fit to screen">⤢</button></div>
     <div class="legend" id="legend1"></div>
@@ -387,6 +430,7 @@ dialog#lightbox::backdrop{background:#000a}
       <button class="btn sm" id="listOpen">Open all</button><button class="btn sm" id="listClose">Close all</button>
     </div>
     <div class="outline" id="outline"></div></div></section>
+  <section class="view" id="v-stories" role="tabpanel"><div class="pad" id="stPad" style="max-width:880px"></div></section>
   <section class="view" id="v-related" role="tabpanel"><div class="pad" id="relPad"></div></section>
   <section class="view" id="v-timeline" role="tabpanel"><div class="pad" id="tlPad" style="max-width:none"></div></section>
   <section class="view" id="v-help" role="tabpanel"><div class="pad" id="helpPad"></div></section>
@@ -429,14 +473,17 @@ const LS = {
 const rid = (pre, n = 8) => { const a = 'abcdefghijkmnopqrstuvwxyz23456789'; let s = ''; const r = crypto.getRandomValues(new Uint8Array(n)); for (const x of r) s += a[x % a.length]; return pre + s; };
 
 let T = null;                     // the tree
-const IX = { parentU: {}, unionsOf: {}, branch: {}, depth: {}, blood: new Set(), root: null, top: [] };
+const IX = { parentU: {}, unionsOf: {}, branch: {}, depth: {}, blood: new Set(), root: null, roots: [], top: [], lin: {}, members: new Set(), anc: new Set() };
 const BR = ['--b0', '--b1', '--b2', '--b3', '--b4', '--b5', '--b6'];
 const brColor = pid => { const b = IX.branch[pid]; return b == null || b < 0 ? 'var(--bx)' : `var(${BR[b % BR.length]})`; };
 
 /* ---------- normalising (Firebase turns arrays into objects and drops empty ones) ---------- */
 const arr = x => Array.isArray(x) ? x.filter(v => v != null) : (x && typeof x === 'object') ? Object.keys(x).sort((a, b) => a - b).map(k => x[k]).filter(v => v != null) : [];
 const PF = ['given', 'middle', 'surname', 'birthSurname', 'nick', 'sex', 'birth', 'birthPlace', 'death', 'deathPlace', 'notes', 'photo', 'photoV'];
-function normPerson(p, id) { p = p || {}; p.id = id; for (const f of PF) if (typeof p[f] !== 'string') p[f] = p[f] == null ? '' : String(p[f]); p.deceased = !!p.deceased || !!p.death; p.parentsUncertain = !!p.parentsUncertain; if (!p.files || typeof p.files !== 'object') p.files = {}; return p; }
+function normPerson(p, id) { p = p || {}; p.id = id; for (const f of PF) if (typeof p[f] !== 'string') p[f] = p[f] == null ? '' : String(p[f]); p.deceased = !!p.deceased || !!p.death; p.parentsUncertain = !!p.parentsUncertain; if (!p.files || typeof p.files !== 'object') p.files = {};
+  if (!p.stories || typeof p.stories !== 'object' || Array.isArray(p.stories)) p.stories = {};
+  for (const k in p.stories) { const st = p.stories[k]; if (!st || typeof st !== 'object') delete p.stories[k]; else { st.title = String(st.title ?? ''); st.text = String(st.text ?? ''); } }
+  return p; }
 function normUnion(u, id) { u = u || {}; u.id = id; u.partners = arr(u.partners); u.children = arr(u.children); for (const f of ['married', 'place', 'ended', 'endDate', 'notes']) if (typeof u[f] !== 'string') u[f] = u[f] == null ? '' : String(u[f]); return u; }
 function normTree(t) {
   t = t || {}; t.meta = t.meta || {}; t.people = t.people || {}; t.unions = t.unions || {}; t.log = t.log || {};
@@ -456,12 +503,23 @@ function reindex() {
     for (const p of u.partners) IX.unionsOf[p].push(u.id);
     for (const c of u.children) if (!IX.parentU[c]) IX.parentU[c] = u.id;
   }
-  // chart root: climb from T.root through the first parent while there is one
-  let r = T.root, guard = 0;
-  while (r && IX.parentU[r] && guard++ < 50) { const pu = U[IX.parentU[r]]; if (!pu.partners.length) break; r = pu.partners[0]; }
-  IX.root = r;
+  // family lines (T.meta.lineages): which one is on screen decides the chart roots
+  const L = lineages(); IX.lin = {};
+  for (const l of L) IX.lin[l.id] = lineageSet(l.root);
+  if (state.lin === undefined) state.lin = LS.get('lin', null);
+  if (L.length && state.lin !== 'both' && !IX.lin[state.lin]) state.lin = L[0].id;
+  if (L.length < 2 && state.lin === 'both') state.lin = L.length ? L[0].id : null;
+  let roots;
+  if (!L.length) { // chart root: climb from T.root through the first parent while there is one
+    let r = T.root, guard = 0;
+    while (r && IX.parentU[r] && guard++ < 50) { const pu = U[IX.parentU[r]]; if (!pu.partners.length) break; r = pu.partners[0]; }
+    roots = r ? [r] : [];
+  } else roots = state.lin === 'both' ? L.map(l => l.root) : [IX.lin[state.lin].root];
+  IX.roots = roots; IX.root = roots[0] || null;
+  IX.members = !L.length || state.lin === 'both' ? new Set(Object.keys(P)) : IX.lin[state.lin].all;
+  IX.anc = L.length && state.lin !== 'both' ? IX.lin[state.lin].anc : new Set();
   IX.top = [];
-  if (!r) return;
+  if (!IX.root) return;
   const seen = new Set();
   const walk = (pid, d, b) => {
     if (seen.has(pid)) return; seen.add(pid);
@@ -472,8 +530,10 @@ function reindex() {
       u.children.forEach(c => walk(c, d + 1, d === 0 ? (IX.top.push(c), IX.top.length - 1) : b));
     }
   };
-  walk(r, 0, -1);
-  for (const uid of IX.unionsOf[r]) for (const s of U[uid].partners) IX.branch[s] = -1;
+  for (const r of roots) {
+    walk(r, 0, -1);
+    for (const uid of IX.unionsOf[r]) for (const s of U[uid].partners) IX.branch[s] = -1;
+  }
 }
 const unionsOf = pid => (IX.unionsOf[pid] || []).map(u => T.unions[u]);
 const spousesIn = (u, pid) => u.partners.filter(p => p !== pid);
@@ -722,7 +782,7 @@ function newUnion(partners, children = []) { return normUnion({ partners, childr
 /* ================================================================
    Views: tree chart, fan, family, list, related, timeline, help
    ================================================================ */
-const state = { view: LS.get('view', 'tree'), sel: null, hist: [], collapsed: null, panel: null };
+const state = { view: LS.get('view', 'tree'), sel: null, hist: [], collapsed: null, panel: null, lin: undefined, layout: LS.get('layout', 'tree') };
 const SVGNS = 'http://www.w3.org/2000/svg';
 
 /* ---------- pan & zoom for the two chart views ---------- */
@@ -767,6 +827,257 @@ function legendHTML() {
   return IX.top.map((id, i) => `<span><i style="background:var(${BR[i % BR.length]})"></i>${esc(P(id).given)}</span>`).join('');
 }
 
+
+/* ---------- lineages: several family lines in one tree (T.meta.lineages), viewed one at a time or together ---------- */
+const lineages = () => arr(T && T.meta.lineages).filter(l => l && l.id && P(l.root));
+const lineage = id => lineages().find(l => l.id === id) || null;
+function lineageSet(root) { // the founders' ancestors, everyone descended from them or the founders, and spouses
+  const anc = new Set(), up = id => { for (const p of parentsOf(id)) if (!anc.has(p)) { anc.add(p); up(p); } };
+  [root, ...spouses(root)].forEach(up);
+  const core = new Set(), down = id => { if (core.has(id)) return; core.add(id); for (const c of childrenOf(id)) down(c); };
+  [root, ...anc].forEach(down); for (const s of spouses(root)) core.add(s);
+  const all = new Set(core); for (const id of core) for (const s of spouses(id)) all.add(s);
+  return { root, anc, core, all };
+}
+function setLineage(id) {
+  if (id === state.lin) return;
+  state.lin = id; LS.set('lin', id); state.collapsed = null; treeFitted = fanFitted = false;
+  reindex(); drawLinbar(); render();
+  if (state.panel) openPanel(state.panel);
+}
+function lineagesOf(pid) { return lineages().filter(l => IX.lin[l.id] && IX.lin[l.id].all.has(pid)).map(l => l.id); }
+function ensureShown(pid) { // switch family line if this person isn't in the one on screen
+  if (!P(pid) || IX.members.has(pid) || !lineages().length) return;
+  const ls = lineagesOf(pid); setLineage(ls.length === 1 ? ls[0] : 'both');
+}
+function drawLinbar() {
+  const L = lineages(), bar = $('#linbar');
+  bar.hidden = L.length < 2; if (L.length < 2) return;
+  bar.innerHTML = `<span class="lbl">Family</span>${L.map(l => `<button type="button" data-lin="${esc(l.id)}" aria-pressed="${state.lin === l.id}" title="${esc(l.title || l.name)}">${esc(l.name)}</button>`).join('')}<button type="button" data-lin="both" aria-pressed="${state.lin === 'both'}" title="Every family line together, as one lattice"><span class="lgw">Both together</span><span class="shw">Both</span></button>`;
+}
+// generation numbers that respect every line at once: children below parents, spouses level with each other
+function genAssign(ids) {
+  const S = new Set(ids), g = {}; for (const i of ids) g[i] = 0;
+  const US = Object.values(T.unions).map(u => ({ ps: u.partners.filter(x => S.has(x)), cs: u.children.filter(x => S.has(x)) })).filter(u => u.ps.length + u.cs.length);
+  const comp = {}; // spouse groups
+  for (const id of ids) if (!comp[id]) { const c = [], st = [id]; comp[id] = c; while (st.length) { const x = st.pop(); c.push(x); for (const s of spouses(x)) if (S.has(s) && !comp[s]) { comp[s] = c; st.push(s); } } }
+  const groups = [...new Set(Object.values(comp))];
+  for (let round = 0; round < 40; round++) {
+    let moved = false;
+    for (let it = 0; it < 200; it++) {
+      let ch = false;
+      for (const u of US) {
+        if (u.ps.length > 1) { const m = Math.max(...u.ps.map(x => g[x])); for (const x of u.ps) if (g[x] < m) { g[x] = m; ch = true; } }
+        if (u.ps.length) { const m = Math.max(...u.ps.map(x => g[x])) + 1; for (const c of u.cs) if (g[c] < m) { g[c] = m; ch = true; } }
+      }
+      if (!ch) break; moved = true;
+    }
+    // founders with no parents here: move them down to sit just above their children
+    let pulled = false;
+    for (const c of groups) {
+      if (c.some(x => parentsOf(x).some(p => S.has(p)))) continue;
+      const kids = c.flatMap(x => childrenOf(x)).filter(k => S.has(k)); if (!kids.length) continue;
+      const want = Math.min(...kids.map(k => g[k])) - 1;
+      if (c.some(x => g[x] < want)) { for (const x of c) g[x] = Math.max(g[x], want); pulled = true; }
+    }
+    if (!pulled && !moved) break;
+  }
+  const lo = Math.min(...Object.values(g), 0); for (const i in g) g[i] -= lo;
+  return g;
+}
+
+/* ---------- LATTICE: everyone in the chosen line(s), one column per generation, every marriage and parent link drawn ---------- */
+let latLayout = null;
+function latticeOn() { return state.lin === 'both' || state.layout === 'lattice'; }
+function layoutLattice() {
+  const ids = [...IX.members].filter(id => P(id));
+  const S = new Set(ids), g = genAssign(ids);
+  const W = 200, H = 42, COLW = 280, GIN = 4, GAP = 16;
+  // first-seen order: a walk from the founders' ancestors down, keeping spouses together
+  const order = [], seen = new Set();
+  const visit = id => { if (seen.has(id) || !S.has(id)) return; seen.add(id); order.push(id); for (const s of spouses(id)) if (S.has(s) && !seen.has(s)) { seen.add(s); order.push(s); } for (const u of unionsOf(id)) for (const c of u.children) visit(c); for (const s of spouses(id)) for (const c of childrenOf(s)) visit(c); };
+  const tops = []; for (const r of IX.roots) { const L = lineageSet(r); const pick = [...L.anc].filter(a => !parentsOf(a).length); tops.push(...pick, r); }
+  tops.forEach(visit); ids.sort((a, b) => g[a] - g[b]).forEach(visit);
+  const rank = Object.fromEntries(order.map((id, i) => [id, i]));
+  // rows of spouse blocks
+  const rows = {};
+  const blockOf = {};
+  for (const id of order) {
+    if (blockOf[id]) continue;
+    const blk = { ids: [], g: g[id] }, st = [id];
+    while (st.length) { const x = st.shift(); if (blockOf[x]) continue; blockOf[x] = blk; blk.ids.push(x); for (const s of spouses(x)) if (S.has(s) && g[s] === g[id] && !blockOf[s]) st.push(s); }
+    // a chain reads best: start from someone with a single spouse in the block
+    const inB = x => spouses(x).filter(s => blk.ids.includes(s));
+    const start = blk.ids.find(x => inB(x).length === 1 && blk.ids.length > 2) || blk.ids[0];
+    const chain = [], cs = new Set(); const walk = x => { if (cs.has(x)) return; cs.add(x); chain.push(x); inB(x).sort((a, b) => rank[a] - rank[b]).forEach(walk); };
+    walk(start); blk.ids = chain;
+    (rows[blk.g] = rows[blk.g] || []).push(blk);
+  }
+  const gens = Object.keys(rows).map(Number).sort((a, b) => a - b);
+  const bh = b => b.ids.length * H + (b.ids.length - 1) * GIN;
+  const pos = {}; // id -> y centre
+  const place = (blocks, desire) => {
+    let y = 0;
+    for (const b of blocks) { const h = bh(b), d = desire(b); b.y = Math.max(y, d == null ? y : d - h / 2); y = b.y + h + GAP; b.ids.forEach((id, i) => pos[id] = b.y + i * (H + GIN) + H / 2); }
+  };
+  const mean = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : null;
+  const fromParents = b => mean(b.ids.flatMap(x => parentsOf(x).filter(p => pos[p] != null && g[p] < b.g).map(p => pos[p])));
+  const fromKids = b => mean(b.ids.flatMap(x => childrenOf(x).filter(c => pos[c] != null && g[c] > b.g).map(c => pos[c])));
+  for (const gn of gens) rows[gn].sort((a, b) => rank[a.ids[0]] - rank[b.ids[0]]);
+  for (const gn of gens) place(rows[gn], () => null);
+  for (let pass = 0; pass < 3; pass++) {
+    for (const gn of gens) { const r = rows[gn]; r.forEach(b => { b.k = fromParents(b) ?? (b.y + bh(b) / 2); }); r.sort((a, b) => a.k - b.k); place(r, b => fromParents(b)); }
+    for (const gn of [...gens].reverse()) { const r = rows[gn]; r.forEach(b => { b.k = fromKids(b) ?? (b.y + bh(b) / 2); }); r.sort((a, b) => a.k - b.k); place(r, b => fromKids(b) ?? fromParents(b)); }
+  }
+  for (const gn of gens) place(rows[gn], b => { const a = fromParents(b), k = fromKids(b); return a != null && k != null ? (a + k) / 2 : a ?? k; });
+  const nodes = ids.map(id => ({ id, g: g[id], x: g[id] * COLW, y: pos[id] - H / 2, w: W, h: H }));
+  const byId = Object.fromEntries(nodes.map(n => [n.id, n]));
+  // marriages: a point to the right of the couple; children hang from it
+  const unions = [];
+  for (const u of Object.values(T.unions)) {
+    const ps = u.partners.filter(x => byId[x]), cs = u.children.filter(x => byId[x]);
+    if (!ps.length || (!cs.length && ps.length < 2)) continue;
+    const xs = ps.map(x => byId[x].x + W), ys = ps.map(x => byId[x].y + H / 2);
+    unions.push({ u, ps, cs, x: Math.max(...xs) + 14, y: mean(ys) });
+  }
+  return { nodes, byId, unions, W, H, g };
+}
+function latticeFamilyOf(pid) { // the person, their ancestors, descendants and spouses
+  const s = new Set([pid]);
+  const up = id => { for (const p of parentsOf(id)) if (!s.has(p)) { s.add(p); up(p); } }; up(pid);
+  const down = id => { for (const c of childrenOf(id)) if (!s.has(c)) { s.add(c); down(c); } }; down(pid);
+  for (const x of spouses(pid)) s.add(x);
+  return s;
+}
+const LCOL = { both: '#c08a12', g: 'var(--b0)', f: 'var(--b2)', x: 'var(--bx)' };
+function latColor(id) {
+  const L = lineages(); if (L.length < 2) return brColor(id);
+  const inL = L.filter(l => IX.lin[l.id].core.has(id));
+  if (inL.length > 1) return LCOL.both;
+  if (!inL.length) return LCOL.x;
+  return L.indexOf(inL[0]) === 0 ? LCOL.g : L.indexOf(inL[0]) === 1 ? LCOL.f : `var(${BR[(L.indexOf(inL[0]) + 2) % BR.length]})`;
+}
+function latLegend() {
+  const L = lineages();
+  if (L.length < 2) return legendHTML();
+  return `<span><i style="background:${LCOL.g}"></i>${esc(L[0].name)} line</span><span><i style="background:${LCOL.f}"></i>${esc(L[1].name)} line</span><span><i style="background:${LCOL.both}"></i>in both lines</span><span><i style="background:${LCOL.x}"></i>married in</span><span class="muted">Tap someone to light up their line</span>`;
+}
+function renderLattice() {
+  const g = $('#treeG'); g.textContent = '';
+  const L = latLayout = layoutLattice();
+  const me = LS.get('me');
+  const hl = state.sel && L.byId[state.sel] ? latticeFamilyOf(state.sel) : null;
+  const lg = el('g', {}, g);
+  for (const m of L.unions) {
+    const on = !hl || (m.ps.some(x => hl.has(x)) && (m.cs.some(c => hl.has(c)) || m.ps.every(x => hl.has(x))));
+    const col = m.cs.length ? latColor(m.cs[0]) : '#b9ab92';
+    for (const pid of m.ps) { const n = L.byId[pid]; el('path', { class: 'link' + (on ? '' : ' dim'), d: `M${n.x + n.w},${n.y + n.h / 2}H${m.x - 6}L${m.x},${m.y}`, stroke: '#9c8f7b' }, lg); }
+    if (m.ps.length > 1) el('circle', { cx: m.x, cy: m.y, r: 4.5, fill: '#fff', stroke: '#7d705e', 'stroke-width': 1.5, class: on ? '' : 'dim' }, lg);
+    for (const c of m.cs) {
+      const n = L.byId[c], x2 = n.x, y2 = n.y + n.h / 2, dx = Math.max(40, (x2 - m.x) / 2);
+      el('path', { class: 'link' + (on && (!hl || hl.has(c)) ? '' : ' dim'), d: `M${m.x},${m.y}C${m.x + dx},${m.y} ${x2 - dx},${y2} ${x2},${y2}`, stroke: latColor(c), 'stroke-width': 2 }, lg);
+    }
+  }
+  for (const n of L.nodes) {
+    const p = P(n.id);
+    const ng = el('g', { class: 'node' + (n.id === state.sel ? ' sel' : '') + (n.id === me ? ' me' : '') + (hl && !hl.has(n.id) ? ' dim' : ''), transform: `translate(${n.x},${n.y})`, 'data-id': n.id, tabindex: 0, role: 'button', 'aria-label': fullName(p) }, g);
+    el('rect', { class: 'box', width: n.w, height: n.h }, ng);
+    el('rect', { width: 5, height: n.h, fill: latColor(n.id) }, ng);
+    if (storyCount(n.id)) { const b = el('text', { class: 'stb', x: n.w - 8, y: 15, 'text-anchor': 'end' }, ng); b.textContent = '❝' + storyCount(n.id); el('title', {}, b).textContent = storyCount(n.id) + ' stories'; }
+    const t = el('text', { class: 'nm', x: 13, y: 18 }, ng); t.textContent = trunc(shortName(p) + (p.nick ? ` (${p.nick})` : ''), 24);
+    const yr = el('text', { class: 'yr', x: 13, y: 33 }, ng); yr.textContent = [lifeYears(p), n.id === me ? '(you)' : ''].filter(Boolean).join('  ') || ' ';
+  }
+  // generation guide
+  const gens = [...new Set(L.nodes.map(n => n.g))];
+  for (const gn of gens) { const t = el('text', { x: gn * 280, y: -18, class: 'gcap' }, g); t.textContent = `Generation ${gn + 1}`; }
+  $('#legend1').innerHTML = latLegend();
+}
+
+/* ---------- STORIES: person.stories = { id: {title, text, src, by, t} } ---------- */
+function storiesOf(pid) { const p = P(pid); return p ? Object.entries(p.stories || {}).map(([sid, s]) => ({ sid, ...s })).sort((a, b) => (a.t || 0) - (b.t || 0)) : []; }
+const storyCount = pid => { const p = P(pid); return p && p.stories ? Object.keys(p.stories).length : 0; };
+const paras = t => String(t || '').trim().split(/\n\s*\n/).map(x => `<p>${esc(x.trim()).replace(/\n/g, '<br>')}</p>`).join('');
+function storyCard(pid, s, opts = {}) {
+  return `<div class="story" id="story-${esc(s.sid)}" style="--bc:${latColor(pid)}">${s.title ? `<h4>${esc(s.title)}</h4>` : ''}<div class="stext">${paras(s.text)}</div>
+    <div class="smeta">${s.src ? `<span>Source: ${esc(s.src)}</span>` : ''}${s.by ? `<span>Added by ${esc(s.by)}</span>` : ''}<button class="btn sm" data-act="editStory" data-id="${pid}" data-sid="${esc(s.sid)}">Edit</button>${opts.read ? `<button class="btn sm" data-act="readStories" data-id="${pid}">Open in the story reader</button>` : ''}</div></div>`;
+}
+state.storyScope = null; state.storyQ = ''; state.storyEveryone = false;
+function storyScopeSet(scope) { if (scope === 'all' || !IX.lin[scope]) return new Set(Object.keys(T.people)); return IX.lin[scope].all; }
+function storyScopeDefault() { const L = lineages(); return L.length && state.lin !== 'both' && lineage(state.lin) ? state.lin : 'all'; }
+function renderStories() {
+  const pad = $('#stPad'); const L = lineages();
+  if (!state.storyScope || (state.storyScope !== 'all' && !lineage(state.storyScope))) state.storyScope = storyScopeDefault();
+  const scope = state.storyScope, set = storyScopeSet(scope);
+  const total = sc => [...storyScopeSet(sc)].reduce((n, id) => n + storyCount(id), 0);
+  const q = state.storyQ.trim().toLowerCase();
+  const g = genAssign([...set]);
+  const ppl = [...set].filter(id => P(id)).sort((a, b) => (g[a] - g[b]) || ((yearOf(P(a).birth) || 9999) - (yearOf(P(b).birth) || 9999)) || shortName(a).localeCompare(shortName(b)));
+  const match = (id, s) => !q || (s.title + ' ' + s.text + ' ' + fullName(id) + ' ' + P(id).nick).toLowerCase().includes(q);
+  const withSt = ppl.filter(id => storiesOf(id).some(s => match(id, s)));
+  const n = withSt.reduce((k, id) => k + storiesOf(id).filter(s => match(id, s)).length, 0);
+  const scopeName = scope === 'all' ? 'everyone' : (lineage(scope).title || lineage(scope).name).replace(/^Ancestors and Descendants of /, '');
+  let h = `<h2 style="margin:0 0 4px">Family stories</h2><p class="muted" style="margin:0">Memories, sayings and stories about the people in the tree. Anyone with the family link can add one.</p>
+  <div class="scopes">${L.map(l => `<button class="scope" data-scope="${esc(l.id)}" aria-pressed="${scope === l.id}"><small>Read stories about</small><b>${esc(l.title || 'The ' + l.name + ' family')}</b><span class="muted"> · ${total(l.id)} ${total(l.id) === 1 ? 'story' : 'stories'}</span></button>`).join('')}
+    <button class="scope" data-scope="all" aria-pressed="${scope === 'all'}"><small>Read</small><b>All family stories</b><span class="muted"> · ${total('all')}</span></button></div>
+  <div class="stbar"><select id="stJump" aria-label="Jump to a person"><option value="">Jump to…</option>${withSt.map(id => `<option value="${id}">${esc(shortName(id))}${lifeYears(id) ? ' · ' + esc(lifeYears(id)) : ''} (${storiesOf(id).length})</option>`).join('')}</select>
+    <input id="stQ" type="search" placeholder="Search stories…" value="${esc(state.storyQ)}" aria-label="Search the stories"><button class="btn primary" data-act="addStory"><span class="lgw">+ Add a story</span><span class="shw">+ Story</span></button></div>
+  <p class="muted" style="margin:12px 0 0">${n} ${n === 1 ? 'story' : 'stories'} about ${esc(scopeName)}${q ? ` matching “${esc(state.storyQ)}”` : ''}, oldest generation first.</p>`;
+  let lastG = null;
+  for (const id of withSt) {
+    if (g[id] !== lastG && !q) { lastG = g[id]; h += `<div class="sgen">Generation ${g[id] + 1}</div>`; }
+    const p = P(id), rel = relToMe(id);
+    h += `<article class="sperson" id="st-${id}"><div class="sphead">${avatar(p)}<div style="min-width:0;flex:1"><h3><button class="lnk" data-go="${id}">${esc(fullName(p))}</button>${p.nick ? ` <span class="muted" style="font-weight:400">(${esc(p.nick)})</span>` : ''}</h3>
+      <div class="muted" style="font-size:.9rem">${[lifeYears(p), rel ? `<span class="rel">${esc(rel)}</span>` : esc(context(id))].filter(Boolean).join(' · ')}</div></div>
+      <button class="btn sm" data-act="addStory" data-id="${id}">+ Add a story about ${esc(p.given)}</button></div>
+      ${storiesOf(id).filter(s => match(id, s)).map(s => storyCard(id, s)).join('')}</article>`;
+  }
+  if (!withSt.length) h += `<div class="empty"><p>${q ? 'No stories match that search.' : 'No stories here yet.'}</p><button class="btn primary" data-act="addStory">Add the first story</button></div>`;
+  if (!q) {
+    const none = ppl.filter(id => !storyCount(id));
+    h += `<div class="sec" style="margin-top:36px">No stories yet (${none.length})</div>
+      ${state.storyEveryone ? `<div class="grid">${none.map(id => `<button class="pc" data-act="addStory" data-id="${id}" style="--bc:${latColor(id)}">${avatar(id)}<span class="t"><b>${esc(shortName(id))}</b><small>+ Add a story${lifeYears(id) ? ' · ' + esc(lifeYears(id)) : ''}</small></span></button>`).join('')}</div>`
+        : `<button class="btn" data-steveryone>Show everyone without a story, to add one</button>`}`;
+  }
+  pad.innerHTML = h;
+}
+function readStories(pid) {
+  const ls = lineagesOf(pid);
+  if (!state.storyScope || (state.storyScope !== 'all' && !ls.includes(state.storyScope))) state.storyScope = ls.includes(state.lin) ? state.lin : ls[0] || 'all';
+  state.storyQ = ''; closePanel(); show('stories');
+  requestAnimationFrame(() => { const a = $('#st-' + pid); if (a) { a.scrollIntoView({ block: 'start' }); a.classList.add('flash'); setTimeout(() => a.classList.remove('flash'), 3300); } });
+}
+async function editStory(pid, sid) {
+  if (!pid) { pid = await pickPerson('Who is the story about?'); if (!pid) return; }
+  const p = P(pid); if (!p) return;
+  const s = sid && p.stories && p.stories[sid] || null;
+  openDlg(dlg, `<div class="dh"><h3>${s ? 'Edit the story' : 'A story about ' + esc(p.given)}</h3><button class="iconbtn" data-x aria-label="Close">✕</button></div>
+    <div class="db"><div class="row" style="margin-bottom:12px">${avatar(p)}<div><b>${esc(fullName(p))}</b><div class="muted" style="font-size:.88rem">${esc(lifeYears(p) || context(pid))}</div></div></div>
+    <form id="sf" class="form" autocomplete="off">
+      <label class="full">Title <span style="font-weight:400">(optional)</span><input name="title" value="${esc(s ? s.title : '')}" placeholder="e.g. How Papa met Mama"></label>
+      <label class="full">The story<textarea name="text" rows="11" required placeholder="Write it the way you’d tell it. Leave a blank line between paragraphs.">${esc(s ? s.text : '')}</textarea></label>
+      <label class="full">Who told it, or where it comes from <span style="font-weight:400">(optional)</span><input name="src" value="${esc(s ? s.src || '' : '')}" placeholder="e.g. Grandma Helen’s letters, 1990"></label>
+    </form></div>
+    <div class="df">${s ? '<button class="btn danger" data-sdel style="margin-right:auto">Delete story</button>' : ''}<button class="btn" data-x>Cancel</button><button class="btn primary" data-ssave>Save story</button></div>`);
+  setTimeout(() => { const f = $('#sf [name=' + (s ? 'text' : 'title') + ']'); if (f) f.focus(); }, 30);
+  dlg.onclick = async ev => {
+    if (ev.target.closest('[data-ssave]')) {
+      const f = $('#sf'), text = f.elements.text.value.trim(); if (!text) { f.elements.text.focus(); return toast('Write the story first.'); }
+      const np = clone(P(pid)); np.stories = np.stories || {};
+      const id = sid || rid('s');
+      np.stories[id] = { ...(s || {}), title: f.elements.title.value.trim(), text, src: f.elements.src.value.trim(), by: s ? s.by || who() : who(), t: s ? s.t || Date.now() : Date.now(), ...(s ? { edited: Date.now() } : {}) };
+      dlg.onclick = null; closeDlg(dlg);
+      commit([putP(np)], `${s ? 'Edited' : 'Added'} a story about ${shortName(pid)}`);
+    }
+    if (ev.target.closest('[data-sdel]')) {
+      dlg.onclick = null; closeDlg(dlg);
+      if (!await confirmBox(`Delete the story “${s.title || s.text.slice(0, 40) + '…'}”? You can undo right after.`, 'Delete', true)) return;
+      const np = clone(P(pid)); delete np.stories[sid];
+      commit([putP(np)], `Deleted a story about ${shortName(pid)}`);
+    }
+  };
+  dlg.onclose = () => { dlg.onclick = null; };
+}
+
 /* ---------- TREE (left-to-right descendant chart) ---------- */
 let treeVP, treeLayout = null, treeFitted = false;
 // show generations 1..n (generation 1 = the founders): everyone in generation n or later is folded
@@ -809,10 +1120,28 @@ function layoutTree() {
     return n;
   };
   if (IX.root) walk(IX.root, 0);
+  // the founders' ancestors, drawn to the left (a pedigree), each labelled with how they connect
+  const rootN = nodes.find(n => n.id === IX.root);
+  if (rootN && IX.anc.size) {
+    const ANH = 50, subj = [IX.root, ...spouses(IX.root)], used = new Set(subj), parsOf = new Map(), info = new Map();
+    const build = (id, child, depth, of) => { info.set(id, { child, depth, of }); const ps = parentsOf(id).filter(x => !used.has(x)); ps.forEach(x => used.add(x)); parsOf.set(id, ps); ps.forEach(x => build(x, id, depth + 1, of)); };
+    const top = []; for (const s of subj) { const ps = parentsOf(s).filter(x => !used.has(x)); ps.forEach(x => used.add(x)); ps.forEach(x => { top.push(x); build(x, s, 1, s); }); }
+    const size = id => Math.max(ANH, (parsOf.get(id) || []).reduce((a, x) => a + size(x) + GAP, -GAP));
+    const relLbl = id => { const { depth, of } = info.get(id), p = P(id); return `${P(of).given}’s ${depth === 1 ? sexWord(p, 'mother', 'father', 'parent') : greats(depth - 2) + 'grand' + sexWord(p, 'mother', 'father', 'parent')}`; };
+    const place = (ids, top0, d) => { let y = top0; for (const id of ids) { const sz = size(id); const n = { id, d: -d, x: -d * COLW, w: W, h: ANH, y: y + sz / 2 - ANH / 2, nk: 0, kids: [], anc: true, rel: relLbl(id) }; nodes.push(n); const ch = info.get(id).child; links.push([n, ch === IX.root || subj.includes(ch) ? rootN : nodes.find(m => m.id === ch)]); const ps = parsOf.get(id) || []; if (ps.length) { const tot = ps.reduce((a, x) => a + size(x) + GAP, -GAP); place(ps, y + sz / 2 - tot / 2, d + 1); } y += sz + GAP; } };
+    const tot = top.reduce((a, x) => a + size(x) + GAP, -GAP);
+    place(top, rootN.y + rootN.h / 2 - tot / 2, 1);
+  }
   return { nodes, links, byId: Object.fromEntries(nodes.map(n => [n.id, n])) };
 }
 function renderTree() {
-  if (!state.collapsed) state.collapsed = new Set(LS.get('collapsed') || [...defaultCollapsed()]);
+  const lat = latticeOn();
+  $('#layBtn').hidden = lineages().length === 0 || state.lin === 'both'; $('#layBtn').textContent = state.layout === 'lattice' ? 'Tree view' : 'Lattice view';
+  $('#showAll').hidden = $('#collapseAll').hidden = lat;
+  $('#clearHl').hidden = !(lat && state.sel);
+  if (lat) { treeLayout = null; renderLattice(); const me = LS.get('me'); $('#treeMe').hidden = !(me && IX.members.has(me)); return; }
+  latLayout = null;
+  if (!state.collapsed) state.collapsed = new Set(LS.get(collKey()) || [...defaultCollapsed()]);
   const g = $('#treeG'); g.textContent = '';
   const L = treeLayout = layoutTree();
   const me = LS.get('me');
@@ -830,6 +1159,8 @@ function renderTree() {
     const t = el('text', { class: 'nm', x: 16, y: 20 }, ng); t.textContent = trunc(shortName(p) + (p.nick ? ` (${p.nick})` : ''), p.photo ? 21 : 25);
     const yrTxt = [lifeYears(p), n.id === me ? '(you)' : ''].filter(Boolean).join('  ');
     if (yrTxt) { const yr = el('text', { class: 'yr', x: 16, y: 35 }, ng); yr.textContent = yrTxt; }
+    if (n.anc) { ng.classList.add('anc'); const rl = el('text', { class: 'rl', x: 16, y: yrTxt ? 47 : 35 }, ng); rl.textContent = trunc(n.rel, 30); continue; }
+    if (storyCount(n.id)) { const b = el('text', { class: 'stb', x: n.w - (p.photo ? 44 : 8), y: 15, 'text-anchor': 'end' }, ng); b.textContent = '❝' + storyCount(n.id); el('title', {}, b).textContent = storyCount(n.id) + ' stories'; }
     const sy = yrTxt ? 52 : 37;
     spouses(n.id).forEach((s, i) => { const st = el('text', { class: 'sp', x: 16, y: sy + i * 16 }, ng); st.textContent = trunc('& ' + shortName(s) + (lifeYears(s) ? ' ' + lifeYears(s) : ''), 29); });
     if (p.parentsUncertain) { const q = el('text', { class: 'unc', x: n.w - 14, y: n.h - 8 }, ng); q.textContent = '?'; el('title', {}, q).textContent = 'Which marriage is this person from? See “Fill in the gaps”.'; }
@@ -840,19 +1171,23 @@ function renderTree() {
       if (state.collapsed.has(n.id)) tt.setAttribute('font-size', '9.5');
     }
   }
-  $('#legend1').innerHTML = legendHTML();
+  $('#legend1').innerHTML = legendHTML() + (IX.anc.size ? '<span class="muted">Dashed boxes: ancestors</span>' : '');
   syncGenSel();
   $('#treeMe').hidden = !(me && IX.blood.has(me));
 }
 const trunc = (s, n) => s.length > n ? s.slice(0, n - 1) + '…' : s;
 function countDesc(pid) { let n = 0; const st = [pid], seen = new Set(); while (st.length) { const x = st.pop(); for (const c of childrenOf(x)) if (!seen.has(c)) { seen.add(c); n++; st.push(c); } } return n; }
-function saveCollapsed() { LS.set('collapsed', [...state.collapsed]); }
+const collKey = () => lineages().length && state.lin && state.lin !== lineages()[0].id ? 'collapsed.' + state.lin : 'collapsed';
+function saveCollapsed() { LS.set(collKey(), [...state.collapsed]); }
 function fitTreeNice() {
+  if (latticeOn()) { treeVP.fit(30, 1); if (treeVP.k < 0.35) { const n = latLayout && latLayout.byId[LS.get('me')] || latLayout && latLayout.nodes.find(x => IX.roots.includes(x.id)); if (n) treeVP.center(n.x + n.w / 2, n.y + n.h / 2, 0.6); } return; }
   treeVP.fit(30, 1);
-  if (treeVP.k < 0.8 && treeLayout && treeLayout.byId[IX.root]) { const n = treeLayout.byId[IX.root]; const r = $('#treeSvg').getBoundingClientRect(); treeVP.center(n.x + (r.width / 2 - 40) / 0.85, n.y + n.h / 2, 0.85); }
+  if (treeVP.k < 0.8 && treeLayout && treeLayout.byId[IX.root]) { const n = treeLayout.byId[IX.root]; const r = $('#treeSvg').getBoundingClientRect(); treeVP.center(IX.anc.size ? n.x + n.w / 2 : n.x + (r.width / 2 - 40) / 0.85, n.y + n.h / 2, IX.anc.size ? Math.max(treeVP.k, Math.min(0.85, r.width / 1100)) : 0.85); }
 }
 function revealInTree(pid) {
-  if (!state.collapsed) state.collapsed = defaultCollapsed();
+  ensureShown(pid);
+  if (latticeOn() || IX.anc.has(pid)) return pid;
+  if (!state.collapsed) state.collapsed = new Set(LS.get(collKey()) || [...defaultCollapsed()]);
   let x = pid, g = 0; while (IX.parentU[x] && g++ < 60) { const par = parentsOf(x).find(p => IX.blood.has(p)) || parentsOf(x)[0]; if (!par) break; state.collapsed.delete(par); x = par; }
   // spouses aren't drawn as their own box: show their partner instead
   let target = pid; if (!IX.blood.has(pid)) { const s = spouses(pid).find(s => IX.blood.has(s)); if (s) { target = s; revealInTree(s); return target; } }
@@ -862,7 +1197,7 @@ function focusTree(pid) {
   const target = revealInTree(pid);
   state.sel = pid; show('tree');
   requestAnimationFrame(() => {
-    const n = treeLayout && treeLayout.byId[target]; if (!n) return;
+    const n = (latLayout || treeLayout) && (latLayout || treeLayout).byId[target]; if (!n) return;
     treeVP.center(n.x + n.w / 2, n.y + n.h / 2, Math.max(treeVP.k, 0.9));
     const node = $(`#treeG .node[data-id="${target}"]`); if (node) { node.classList.add('flash'); setTimeout(() => node.classList.remove('flash'), 3300); }
   });
@@ -873,9 +1208,11 @@ let fanVP, fanFitted = false;
 function renderFan() {
   const g = $('#fanG'); g.textContent = '';
   if (!IX.root) return;
+  const multi = IX.roots.length > 1, C = multi ? '@' : IX.root;
+  const kidsOf = pid => pid === '@' ? IX.roots : childrenOf(pid);
   const leaves = {}, seen = new Set();
-  const count = pid => { seen.add(pid); const k = childrenOf(pid).filter(c => !seen.has(c)); leaves[pid] = k.length ? k.reduce((s, c) => s + count(c), 0) : 1; return leaves[pid]; };
-  const total = count(IX.root);
+  const count = pid => { seen.add(pid); const k = kidsOf(pid).filter(c => !seen.has(c)); leaves[pid] = k.length ? k.reduce((s, c) => s + count(c), 0) : 1; return leaves[pid]; };
+  const total = count(C);
   const R = 165, SWEEP = Math.PI * 2 * 0.97, START = -Math.PI / 2 + (Math.PI * 2 - SWEEP) / 2 + Math.PI;
   const pos = {}, me = LS.get('me');
   const seen2 = new Set();
@@ -883,21 +1220,21 @@ function renderFan() {
     seen2.add(pid);
     const a = (a0 + a1) / 2; pos[pid] = { d, a, r: d * R };
     let cur = a0;
-    for (const c of childrenOf(pid)) { if (seen2.has(c)) continue; const span = (a1 - a0) * leaves[c] / leaves[pid]; place(c, d + 1, cur, cur + span); cur += span; }
+    for (const c of kidsOf(pid)) { if (seen2.has(c)) continue; const span = (a1 - a0) * leaves[c] / leaves[pid]; place(c, d + 1, cur, cur + span); cur += span; }
   };
-  place(IX.root, 0, START, START + SWEEP);
+  place(C, 0, START, START + SWEEP);
   const xy = (r, a) => [r * Math.cos(a), r * Math.sin(a)];
   const lg = el('g', {}, g);
   const maxD = Math.max(...Object.values(pos).map(p => p.d));
   for (let d = 1; d <= maxD; d++) el('circle', { r: d * R, fill: 'none', stroke: '#d9cdb7', 'stroke-dasharray': '2 6', 'stroke-width': 1 }, lg);
   for (const id in pos) {
-    const par = parentsOf(id).find(p => pos[p]); if (!par) continue;
+    const par = parentsOf(id).find(p => pos[p]) || (multi && IX.roots.includes(id) ? '@' : null); if (!par) continue;
     const p0 = pos[par], p1 = pos[id], rm = (p0.r + p1.r) / 2;
     const [x0, y0] = xy(p0.r, p0.a), [c1x, c1y] = xy(rm, p0.a), [c2x, c2y] = xy(rm, p1.a), [x1, y1] = xy(p1.r, p1.a);
     el('path', { class: 'link', d: p0.r ? `M${x0},${y0}C${c1x},${c1y} ${c2x},${c2y} ${x1},${y1}` : `M0,0L${x1},${y1}`, stroke: brColor(id), 'stroke-width': p1.d === 1 ? 3 : 1.6 }, lg);
   }
   for (const id in pos) {
-    const p = pos[id], pp = P(id); if (!p.d) continue;
+    const p = pos[id], pp = P(id); if (!p.d || !pp) continue;
     const [x, y] = xy(p.r, p.a); const deg = p.a * 180 / Math.PI; const flip = Math.cos(p.a) < 0;
     { const s = p.d === 1 ? 14 : 8; el('rect', { class: 'n', x: x - s / 2, y: y - s / 2, width: s, height: s, fill: brColor(id), 'data-id': id, transform: `rotate(${deg} ${x} ${y})` }, g); }
     const t = el('text', { class: 'lbl' + (p.d === 1 ? ' d1' : '') + (id === state.sel ? ' sel' : '') + (id === me ? ' me' : ''), 'data-id': id, transform: `translate(${x},${y}) rotate(${flip ? deg + 180 : deg})`, x: flip ? -11 : 11, y: 4, 'text-anchor': flip ? 'end' : 'start' }, g);
@@ -905,9 +1242,9 @@ function renderFan() {
     el('title', {}, t).textContent = [fullName(pp), lifeYears(pp), spouses(id).map(s => '& ' + shortName(s)).join(', ')].filter(Boolean).join(' · ');
   }
   // centre: the founders
-  const rootNames = [IX.root, ...spouses(IX.root)].map(x => P(x).given);
-  el('rect', { x: -78, y: -48, width: 156, height: 96, fill: 'var(--card)', stroke: 'var(--ink)', 'stroke-width': 1.5, 'data-id': IX.root, style: 'cursor:pointer' }, g);
-  rootNames.slice(0, 3).forEach((n, i, a) => { const t = el('text', { 'text-anchor': 'middle', y: (i - (a.length - 1) / 2) * 22 + 6, 'font-family': 'IBM Plex Serif,serif', 'font-size': 18, 'font-weight': 700, 'data-id': IX.root, style: 'cursor:pointer' }, g); t.textContent = (i ? '& ' : '') + n; });
+  const rootNames = multi ? ['Both', 'families'] : [IX.root, ...spouses(IX.root)].map(x => P(x).given);
+  el('rect', { x: -78, y: -48, width: 156, height: 96, fill: 'var(--card)', stroke: 'var(--ink)', 'stroke-width': 1.5, ...(multi ? {} : { 'data-id': IX.root, style: 'cursor:pointer' }) }, g);
+  rootNames.slice(0, 3).forEach((n, i, a) => { const t = el('text', { 'text-anchor': 'middle', y: (i - (a.length - 1) / 2) * 22 + 6, 'font-family': 'IBM Plex Serif,serif', 'font-size': 18, 'font-weight': 700, ...(multi ? {} : { 'data-id': IX.root, style: 'cursor:pointer' }) }, g); t.textContent = (i && !multi ? '& ' : '') + n; });
   $('#legend2').innerHTML = legendHTML();
 }
 
@@ -960,6 +1297,9 @@ function renderFamily() {
     ${rel ? `<div style="margin-top:6px"><span class="badge me">${esc(rel)}</span></div>` : ''}
     ${p.notes ? `<p style="margin:8px 0 0;white-space:pre-wrap">${esc(p.notes)}</p>` : ''}</div>
     <div class="acts row"><button class="btn primary" data-act="edit" data-id="${id}">Edit</button><button class="btn" data-act="tree" data-id="${id}">Show in tree</button><button class="btn" data-act="relate" data-id="${id}">How related?</button></div></div>`;
+  const sts = storiesOf(id);
+  h += `<div class="sec">Stories${sts.length ? ` <span class="badge">${sts.length}</span>` : ''}</div>${sts.map(s => storyCard(id, s, { read: false })).join('') || `<p class="muted" style="margin:0 0 8px">No stories about ${esc(p.given)} yet. Know one?</p>`}
+    <div class="row" style="margin-top:10px"><button class="btn sm primary" data-act="addStory" data-id="${id}">+ Add a story about ${esc(p.given)}</button>${sts.length ? `<button class="btn sm" data-act="readStories" data-id="${id}">Read in the story reader</button>` : ''}</div>`;
   h += `<div class="sec">Documents & attachments${fileList(p).length ? ` <span class="badge">${fileList(p).length}</span>` : ''}</div><div class="card" style="padding:12px 14px">${filesHTML(id)}</div>`;
   const us = unionsOf(id);
   h += `<div class="sec">${us.length > 1 ? 'Marriages & partners' : 'Spouse / partner'}</div>`;
@@ -1004,7 +1344,9 @@ function renderList() {
       ${sp.length ? `<span class="sp">m. ${sp.join('; ')}</span>` : ''}${p.parentsUncertain ? ' <span class="badge warn" title="Which marriage?">?</span>' : ''}</div>
       ${inner ? `<ul${open ? '' : ' hidden'}>${inner}</ul>` : ''}</li>`;
   };
-  $('#outline').innerHTML = IX.root ? `<ul>${item(IX.root, 0)}</ul>` + (q && !match.size ? '<p class="empty">No one by that name.</p>' : '') : '';
+  const ancHTML = r => { const A = lineages().length ? [...lineageSet(r).anc] : []; if (!A.length || q) return ''; return `<div class="sec" style="margin-top:0">Ancestors of ${esc([r, ...spouses(r)].map(x => P(x).given).join(' & '))}</div><div class="row" style="margin-bottom:14px">${A.map(a => `<button class="chip" data-panel="${a}">${esc(shortName(a))} <span class="muted">${esc(lifeYears(a))}</span></button>`).join('')}</div>`; };
+  const head = r => IX.roots.length > 1 ? `<h3 style="margin:${r === IX.roots[0] ? 0 : 28}px 0 8px">${esc((lineages().find(l => l.root === r) || {}).title || shortName(r))}</h3>` : '';
+  $('#outline').innerHTML = IX.root ? IX.roots.map(r => head(r) + ancHTML(r) + `<ul>${item(r, 0)}</ul>`).join('') + (q && !match.size ? '<p class="empty">No one by that name.</p>' : '') : '';
 }
 
 /* ---------- HOW ARE WE RELATED ---------- */
@@ -1063,8 +1405,8 @@ function openRelated(a, b) {
 /* ---------- TIMELINE ---------- */
 function renderTimeline() {
   const pad = $('#tlPad');
-  const ppl = Object.values(T.people).map(p => ({ p, b: yearOf(p.birth), d: yearOf(p.death) })).filter(x => x.b);
-  const total = Object.keys(T.people).length;
+  const ppl = Object.values(T.people).filter(p => IX.members.has(p.id)).map(p => ({ p, b: yearOf(p.birth), d: yearOf(p.death) })).filter(x => x.b);
+  const total = IX.members.size;
   if (ppl.length < 2) {
     pad.innerHTML = `<div class="empty" style="max-width:560px;margin:0 auto"><h2>The timeline fills in as birth years are added</h2><p>${ppl.length} of ${total} people have a birth year so far. Even a guess like “about 1890” helps.</p><button class="btn primary" data-view-go="help">Add dates now</button></div>`;
     return;
@@ -1119,11 +1461,11 @@ function renderHelp() {
     <label class="row" style="gap:6px"><input type="checkbox" id="hm"${state.helpMissing ? ' checked' : ''}> only people missing a birth date</label></div>
     <p class="muted" style="margin-top:0;font-size:.9rem">Any format works: “1931”, “about 1890”, “March 4, 1952”.</p>
     <div style="overflow-x:auto"><table class="quick"><thead><tr><th>Name</th><th>Born</th><th>Died</th><th></th></tr></thead><tbody>`;
-  const order = []; const seen = new Set(); const walk = id => { if (seen.has(id)) return; seen.add(id); order.push(id); for (const s of spouses(id)) if (!seen.has(s)) { seen.add(s); order.push(s); } for (const c of childrenOf(id)) walk(c); }; if (IX.root) walk(IX.root);
+  const order = []; const seen = new Set(); const walk = id => { if (seen.has(id)) return; seen.add(id); order.push(id); for (const s of spouses(id)) if (!seen.has(s)) { seen.add(s); order.push(s); } for (const c of childrenOf(id)) walk(c); }; [...IX.anc].forEach(a => { if (!parentsOf(a).length) walk(a); }); IX.roots.forEach(walk);
   for (const id in T.people) if (!seen.has(id)) order.push(id);
   let shown = 0;
   for (const id of order) {
-    const p = P(id);
+    const p = P(id); if (!IX.members.has(id)) continue;
     if (state.helpBranch !== 'all' && IX.branch[id] != state.helpBranch) continue;
     if (state.helpMissing && p.birth) continue;
     if (++shown > 400) break;
@@ -1157,6 +1499,9 @@ function openPanel(id) {
     ${p.notes ? `<p style="white-space:pre-wrap">${esc(p.notes)}</p>` : ''}
     <div class="row" style="margin:12px 0"><button class="btn primary" data-act="edit" data-id="${id}">Edit</button><button class="btn" data-go="${id}">Family</button><button class="btn" data-act="tree" data-id="${id}">Tree</button><button class="btn" data-act="relate" data-id="${id}">How related?</button></div>
     ${p.parentsUncertain ? uncertainBox(id) : ''}
+    <div class="sec">Stories${storyCount(id) ? ` <span class="badge">${storyCount(id)}</span>` : ''}</div>
+    ${storiesOf(id).map(s => `<button class="chip" data-act="readStories" data-id="${id}" style="text-align:left">❝ ${esc(s.title || s.text.slice(0, 50) + '…')}</button>`).join('')}
+    <div class="row" style="margin-top:4px"><button class="btn sm" data-act="addStory" data-id="${id}">+ Add a story</button></div>
     <div class="sec">Documents & attachments</div>${filesHTML(id, { empty: 'None yet.' })}
     ${par.length ? `<div class="sec">Parents</div>${par.map(x => pcard(x)).join('')}` : ''}
     ${spouses(id).length ? `<div class="sec">Spouse / partner</div>${spouses(id).map(x => pcard(x)).join('')}` : ''}
@@ -1164,6 +1509,7 @@ function openPanel(id) {
   $$('#panel .pc').forEach(b => b.style.marginBottom = '6px');
   $('#panel').classList.add('open');
   if (state.view === 'tree') renderTree(); if (state.view === 'fan') renderFan();
+  if (state.view === 'tree' && latLayout) $('#clearHl').hidden = false;
 }
 function closePanel() { state.panel = null; $('#panel').classList.remove('open'); }
 
@@ -1214,19 +1560,21 @@ function render() {
   else if (v === 'family') renderFamily();
   else if (v === 'list') renderList();
   else if (v === 'related') renderRelated();
+  else if (v === 'stories') renderStories();
   else if (v === 'timeline') renderTimeline();
   else if (v === 'help') renderHelp();
   const n = gaps().uncertain.length; const gn = $('#gapN'); gn.hidden = !n; gn.textContent = n;
 }
 let renderT = null;
 function afterChange(remote) {
-  reindex();
+  reindex(); drawLinbar();
   $('#title').textContent = T.meta.title || 'Family Tree'; $('#subtitle').textContent = T.meta.subtitle || '';
   document.title = T.meta.title || 'Family Tree';
   updateMe(); $('#undoBtn').hidden = !undoStack.length; $('#undoBtn').disabled = !undoStack.length;
   // don't yank a half-typed quick-date field out from under someone
   if (remote && state.view === 'help' && document.activeElement && document.activeElement.matches('input[data-q]')) { clearTimeout(renderT); renderT = setTimeout(() => afterChange(true), 1500); return; }
   if (remote && state.view === 'related' && document.activeElement && document.activeElement.matches('input[data-pick]')) return;
+  if (remote && state.view === 'stories' && document.activeElement && document.activeElement.id === 'stQ') return;
   render();
   if (state.panel) { if (P(state.panel)) openPanel(state.panel); else closePanel(); }
 }
@@ -1656,6 +2004,7 @@ function gedcom() {
     if (p.birth || p.birthPlace) { L.push('1 BIRT'); if (p.birth) L.push('2 DATE ' + gd(p.birth)); if (p.birthPlace) L.push('2 PLAC ' + p.birthPlace); }
     if (p.deceased) { L.push(p.death || p.deathPlace ? '1 DEAT' : '1 DEAT Y'); if (p.death) L.push('2 DATE ' + gd(p.death)); if (p.deathPlace) L.push('2 PLAC ' + p.deathPlace); }
     if (p.notes) p.notes.split('\n').forEach((ln, k) => L.push((k ? '2 CONT ' : '1 NOTE ') + ln));
+    for (const st of storiesOf(id)) [st.title, ...st.text.split('\n'), st.src ? 'Source: ' + st.src : ''].filter((x, k) => k || x).forEach((ln, k) => L.push((k ? '2 CONT ' : '1 NOTE ') + ln));
     for (const u of unionsOf(id)) L.push('1 FAMS ' + fid[u.id]);
     if (IX.parentU[id]) L.push('1 FAMC ' + fid[IX.parentU[id]]);
   }
@@ -1681,7 +2030,7 @@ function chartSVG() {
 }
 
 /* ---------- update files: merge prepared changes into the tree without overwriting newer edits ----------
-   { type:"gft-update", title, ops:[ {op:"set", id, f, from, to} | {op:"addPerson", p} | {op:"addUnion", u}
+   { type:"gft-update", title, ops:[ {op:"set", id, f, from, to} | {op:"addPerson", p} | {op:"addUnion", u} | {op:"addStory", id, sid, s}
      | {op:"setPartners", id, from, to} | {op:"moveChild", c, from, to} | {op:"delUnion", id} | {op:"meta", f, from, to} ] }
    A change is made only if that spot still holds the "from" value; otherwise it's skipped and listed. */
 function planUpdate(upd) {
@@ -1727,6 +2076,7 @@ function planUpdate(upd) {
         if (u.children.includes(o.from)) u.children = u.children.includes(o.into) ? u.children.filter(x => x !== o.from) : u.children.map(x => x === o.from ? o.into : x); }
       put('people', o.from, null); done++;
     }
+    else if (o.op === 'addStory') { const p = get('people', o.id); if (!p) { skipped.push(`${o.id}: person was deleted`); continue; } p.stories = p.stories || {}; if (p.stories[o.sid]) continue; p.stories[o.sid] = clone(o.s); done++; }
     else if (o.op === 'delUnion') { const u = get('unions', o.id); if (!u) continue; if (u.children.length) { skipped.push(`Marriage of ${u.partners.map(nameOf).join(' & ')} still has children, kept`); continue; } put('unions', o.id, null); done++; }
     else if (o.op === 'meta') { if (same(T.meta[o.f], o.to)) continue; if (same(T.meta[o.f], o.from)) { put('meta', o.f, o.to); done++; } else skipped.push(`Tree ${o.f} was already changed`); }
   }
@@ -1800,7 +2150,13 @@ document.addEventListener('click', async e => {
     if (a === 'addSpouse') return addSpouse(id);
     if (a === 'addParent') return addParent(id);
     if (a === 'setParents') return setParents(id, act.dataset.u);
+    if (a === 'addStory') return editStory(id || null);
+    if (a === 'editStory') return editStory(id, act.dataset.sid);
+    if (a === 'readStories') return readStories(id);
   }
+  const ln = t.closest('[data-lin]'); if (ln) return setLineage(ln.dataset.lin);
+  const sc = t.closest('[data-scope]'); if (sc) { state.storyScope = sc.dataset.scope; state.storyQ = ''; renderStories(); $('#v-stories').scrollTop = 0; return; }
+  if (t.closest('[data-steveryone]')) { state.storyEveryone = true; return renderStories(); }
   if (!t.closest('#menu,#menuBtn')) { $('#menu').classList.remove('open'); $('#menuBtn').setAttribute('aria-expanded', 'false'); }
 });
 $$('nav.tabs button[role=tab]').forEach(b => b.addEventListener('click', () => { closePanel(); show(b.dataset.view); }));
@@ -1820,7 +2176,9 @@ $('#menu').addEventListener('click', e => {
   if (a === 'log') openDlg(dlg, `<div class="dh"><h3>Recent changes</h3><button class="iconbtn" data-x aria-label="Close">✕</button></div><div class="db">${logHTML(150)}</div>`);
   if (a === 'about') openDlg(dlg, `<div class="dh"><h3>How this works</h3><button class="iconbtn" data-x aria-label="Close">✕</button></div><div class="db">
     <p><b>Find anyone</b> with the search box. Tap a person for their details; <b>Edit</b> changes names, dates, places, photos, notes, marriages and children.</p>
-    <p><b>Views:</b> Tree (tap +/− to open branches; drag to move, pinch or scroll to zoom) · How are we related? · Fan (everyone at once) · Family (one person and their closest relatives) · List · Timeline · Fill in the gaps.</p><p><b>+ Add a relative</b> (top right of the tabs) adds a child, spouse, parent or brother/sister to anyone.</p>
+    <p><b>Family:</b> the bar under the tabs switches between family lines, or shows <b>Both together</b> as one lattice: every generation in its own column, every marriage and parent drawn, so you can see where the lines meet. Tap anyone in the lattice to light up their ancestors and descendants.</p>
+    <p><b>Stories:</b> read the family’s stories one line at a time (or all of them), oldest generation first. Add a story from the Stories tab or from anyone’s page.</p>
+    <p><b>Views:</b> Tree (tap +/− to open branches; drag to move, pinch or scroll to zoom) · How are we related? · Stories · Fan (everyone at once) · Family (one person and their closest relatives) · List · Timeline · Fill in the gaps.</p><p><b>+ Add a relative</b> (top right of the tabs) adds a child, spouse, parent or brother/sister to anyone.</p>
     <p><b>Who are you?</b> Pick yourself and every card shows how you’re related.</p>
     <p><b>Saving:</b> ${conn ? 'this tree is shared live: everyone with the family link sees changes immediately, even edits made while offline once you reconnect.' : 'right now changes are saved on this device only. Use Menu → Share with family to put it online for everyone.'} Every change can be undone, and Menu → Recent changes shows who changed what.</p>
     <p><b>Dates</b> can be written any way (“1931”, “about 1890”, “March 4, 1952”).</p></div>`);
@@ -1830,7 +2188,7 @@ $('#addRelBtn').onclick = addRelative;
 $('#syncBtn').onclick = () => T ? openShare() : null;
 $('#undoBtn').onclick = undo;
 document.addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && e.key === 'z' && !e.target.matches('input,textarea') && !dlg.open) { e.preventDefault(); undo(); } });
-attachSearch($('#q'), $('#qres'), id => { $('#q').value = ''; $('#q').blur(); if (state.view === 'tree') { focusTree(id); openPanel(id); } else if (state.view === 'family') goPerson(id); else openPanel(id); });
+attachSearch($('#q'), $('#qres'), id => { $('#q').value = ''; $('#q').blur(); if (state.view === 'stories' && storyCount(id)) return readStories(id); if (state.view === 'tree') { focusTree(id); openPanel(id); } else if (state.view === 'family') goPerson(id); else openPanel(id); });
 // chart clicks
 $('#treeSvg').addEventListener('click', e => {
   const tg = e.target.closest('[data-toggle]');
@@ -1844,6 +2202,10 @@ $('#showAll').onclick = () => showGens(Infinity);
 $('#collapseAll').onclick = () => showGens(1);
 
 $('#treeMe').onclick = () => focusTree(LS.get('me'));
+$('#layBtn').onclick = () => { state.layout = state.layout === 'lattice' ? 'tree' : 'lattice'; LS.set('layout', state.layout); treeFitted = false; render(); };
+$('#clearHl').onclick = () => { state.sel = null; closePanel(); renderTree(); };
+$('#stPad').addEventListener('input', e => { if (e.target.id !== 'stQ') return; state.storyQ = e.target.value; clearTimeout(state.stT); state.stT = setTimeout(() => { const pos = e.target.selectionStart; renderStories(); const q = $('#stQ'); q.focus(); try { q.setSelectionRange(pos, pos); } catch (_) {} }, 250); });
+$('#stPad').addEventListener('change', e => { if (e.target.id !== 'stJump' || !e.target.value) return; const a = $('#st-' + e.target.value); if (a) { a.scrollIntoView({ block: 'start', behavior: 'smooth' }); a.classList.add('flash'); setTimeout(() => a.classList.remove('flash'), 3300); } e.target.value = ''; });
 $$('.tools').forEach(t => t.addEventListener('click', e => { const b = e.target.closest('[data-z]'); if (!b) return; const vp = t.closest('#v-tree') ? treeVP : fanVP; b.dataset.z === 'fit' ? vp.fit(30, 1) : vp.zoom(b.dataset.z === 'in' ? 1.3 : 1 / 1.3); }));
 // list view
 $('#listQ').addEventListener('input', () => renderList());

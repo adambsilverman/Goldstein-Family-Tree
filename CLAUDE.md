@@ -40,3 +40,19 @@ The repo is public, so it holds **no family data**. Visitors without the family 
 - Never put real family data (names, dates, photos) into a committed file.
 - `parentsUncertain: true` marks the 29 children whose parent married more than once, where the
   original document didn't say which marriage; "Fill in the gaps" lets the family confirm them.
+
+## Family lines, lattice and stories (Dec 2026)
+- `T.meta.lineages = [{id, name, root, title}]` (Firebase may turn it into an object: read it with `arr()`). With 2+ lines
+  a bar under the tabs switches between them or **Both together**; `state.lin` (localStorage `gft.lin`) is the line on screen.
+  `lineageSet(root)` = the founders' ancestors + everyone descended from them or the founders (`core`) + spouses (`all`).
+  `IX.roots`, `IX.members` (people in the line on screen) and `IX.anc` (founders' ancestors) are set in `reindex()`.
+- Tree: one line = descendant chart with the founders' ancestors drawn to the left (dashed boxes). "Lattice view" (forced in
+  Both) = `layoutLattice()`: one column per generation from `genAssign()`, spouses stacked together, every marriage dot and
+  parent link drawn, coloured by line (gold = in both). Tapping someone lights up their ancestors and descendants.
+- Stories: `person.stories = {id: {title, text, src, by, t, edited?}}`, saved with the person. Stories tab = reader with
+  "Read stories about <line title>" buttons, jump menu and search; add/edit from there, a person's page or the side panel.
+  GEDCOM export writes stories as NOTEs.
+- Update files also accept `{op:"addStory", id, sid, s}` (added only if that story id isn't there yet).
+- `private/freeman-hack-update-2026-12-06.json` (built by `private/make_freeman_update.py` from
+  `Freeman - Hack lineage.docx`): the Freeman–Hack family (people `fh..`, marriages `fu..`, 30 stories), joined to the
+  Goldstein tree through Diana Howard (`p132`, daughter of Helen Freeman & James Howard), plus both lineage definitions.
